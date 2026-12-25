@@ -1,0 +1,145 @@
+---
+title: "Profit rates by country"
+description: "Compare up to four countries, 1950 onwards, from the Penn World Table."
+echo: false
+---
+
+```{ojs}
+rows = FileAttachment("data/processed/site_profit_rate.csv").csv({typed: true})
+```
+
+```{ojs}
+// The measures a reader can choose. usesLabourShare marks those affected by carried-over values.
+measures = [
+  {id: "profit_rate_net_cur", label: "Net profit rate, current prices", percent: true, usesLabourShare: true},
+  {id: "profit_rate_gross_cur", label: "Gross profit rate, current prices", percent: true, usesLabourShare: true},
+  {id: "profit_rate_net_const", label: "Net profit rate, constant prices", percent: true, usesLabourShare: true},
+  {id: "profit_rate_gross_const", label: "Gross profit rate, constant prices", percent: true, usesLabourShare: true},
+  {id: "profit_share", label: "Profit share of GDP", percent: true, usesLabourShare: true},
+  {id: "capital_output_ratio_cur", label: "Capital-output ratio, current prices", percent: false, usesLabourShare: false}
+]
+colours = ["#257de0", "#f47230", "#00b894", "#f2a600"]
+countryNames = ["(none)", ...Array.from(new Set(rows.map(d => d.country))).sort(d3.ascending)]
+yearRange = d3.extent(rows, d => d.year)
+```
+
+```{ojs}
+//| output: false
+countryPicker = (label, code) => Inputs.select(countryNames, {
+  label,
+  value: rows.find(d => d.countrycode === code)?.country ?? "(none)"
+})
+years = d3.range(yearRange[0], yearRange[1] + 1)
+```
+
+::: {.control-grid .first-full}
+```{ojs}
+viewof measure = Inputs.select(measures, {label: "Measure", format: d => d.label})
+```
+
+```{ojs}
+viewof fromYear = Inputs.select(years, {label: "From", value: yearRange[0], format: String})
+```
+
+```{ojs}
+viewof toYear = Inputs.select(years, {label: "To", value: yearRange[1], format: String})
+```
+:::
+
+::: {.control-grid}
+```{ojs}
+viewof country1 = countryPicker("Country 1", "AUS")
+```
+
+```{ojs}
+viewof country2 = countryPicker("Country 2", "USA")
+```
+
+```{ojs}
+viewof country3 = countryPicker("Country 3", "CHN")
+```
+
+```{ojs}
+viewof country4 = countryPicker("Country 4", "IND")
+```
+:::
+
+```{ojs}
+//| output: false
+// Each picker keeps its own colour, so changing one country never recolours the others
+chosen = [country1, country2, country3, country4]
+  .map((name, i) => ({name, colour: colours[i]}))
+  .filter((d, i, all) => d.name !== "(none)" && all.findIndex(e => e.name === d.name) === i)
+colourOf = new Map(chosen.map(d => [d.name, d.colour]))
+selected = rows
+  .filter(d => colourOf.has(d.country) && d.year >= fromYear && d.year <= toYear)
+  .map(d => ({
+    country: d.country,
+    year: d.year,
+    value: typeof d[measure.id] === "number" ? d[measure.id] : NaN,
+    carriedOver: measure.usesLabourShare && String(d.labsh_flat).toUpperCase() === "TRUE"
+  }))
+// Rates outside 0% to 50% are shown as they are, with a warning under the chart
+extremeCountries = measure.id.startsWith("profit_rate")
+  ? Array.from(new Set(selected.filter(d => d.value < 0 || d.value > 0.5).map(d => d.country)))
+  : []
+showValue = v => Number.isNaN(v) ? "no data" : measure.percent ? d3.format(".1%")(v) : d3.format(".2f")(v)
+```
+
+```{ojs}
+html`<h2 class="h4 mt-3 mb-1">${measure.label}</h2>
+<div class="key">${chosen.map(d => html`<span><i style="background:${d.colour}"></i>${d.name}</span>`)}</div>`
+```
+
+```{ojs}
+selected.length === 0
+  ? html`<p>No data for this choice. Pick a country, and make sure "From" is before "To".</p>`
+  : Plot.plot({
+      width: Math.max(320, width),
+      height: width < 560 ? 320 : 420,
+      marginLeft: 48,
+      marginRight: 16,
+      style: {fontSize: "13px", background: "white"},
+      ariaLabel: `${measure.label} for ${chosen.map(d => d.name).join(", ")}, ${fromYear} to ${toYear}`,
+      x: {label: null, tickFormat: "d", ticks: width < 560 ? 5 : 10},
+      y: {label: null, grid: true, nice: true, tickFormat: measure.percent ? ".0%" : ".1f", zero: true},
+      marks: [
+        Plot.ruleY([0], {stroke: "#8a8a8a"}),
+        // Dashed under-layer shows every year; the solid layer covers years with an observed labour share
+        Plot.line(selected, {x: "year", y: "value", z: "country", stroke: d => colourOf.get(d.country), strokeWidth: 1.75, strokeDasharray: "2,4"}),
+        Plot.line(selected, {x: "year", y: d => d.carriedOver ? NaN : d.value, z: "country", stroke: d => colourOf.get(d.country), strokeWidth: 2.25}),
+        Plot.ruleX(selected, Plot.pointer({x: "year", py: "value", stroke: "#b5b5b5"})),
+        Plot.dot(selected, Plot.pointer({x: "year", y: "value", fill: d => colourOf.get(d.country), r: 5, stroke: "white", strokeWidth: 2})),
+        Plot.tip(selected, Plot.pointer({
+          x: "year", y: "value",
+          title: d => `${d.country}, ${d.year}\n${showValue(d.value)}${d.carriedOver ? "\nLabour share carried over" : ""}`
+        }))
+      ]
+    })
+```
+
+```{ojs}
+html`<p class="chart-note">${measure.usesLabourShare
+  ? "Dashed lines mark years when a country's labour share is identical to the year before or after. The value was probably carried over, so movements there reflect capital, output and depreciation rather than an observed change in distribution."
+  : "This measure doesn't use the labour share."}${extremeCountries.length > 0
+  ? ` Treat ${extremeCountries.join(", ")} with caution: some values are below 0% or above 50%, which often points to a problem in the source data.`
+  : ""}</p>`
+```
+
+::: {.callout-note collapse="true" title="Show the numbers"}
+```{ojs}
+Inputs.table(
+  d3.sort(selected, d => d.country, d => d.year),
+  {
+    columns: ["country", "year", "value", ...(measure.usesLabourShare ? ["carriedOver"] : [])],
+    header: {country: "Country", year: "Year", value: measure.label, carriedOver: "Labour share"},
+    format: {year: d => String(d), value: showValue, carriedOver: d => d ? "Carried over" : ""},
+    align: {year: "left"},
+    rows: 15,
+    select: false
+  }
+)
+```
+:::
+
+[Download the full dataset (CSV)](data/processed/pwt110_indicators.csv) and its [data dictionary](data/processed/pwt110_indicators_dictionary.csv). The [methods page](methods.qmd) gives every formula.

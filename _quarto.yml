@@ -1,0 +1,32 @@
+project:
+  type: website
+  render:
+    - "*.qmd"
+  resources:
+    - data/processed/site_profit_rate.csv
+    - data/processed/pwt110_indicators.csv
+    - data/processed/pwt110_indicators_dictionary.csv
+
+website:
+  title: "MDH"
+  navbar:
+    left:
+      - href: index.qmd
+        text: Profit rates
+      - href: methods.qmd
+        text: Methods
+      - href: catalogue.qmd
+        text: Data catalogue
+  page-footer:
+    center: "Data: Penn World Table 11.0, CC BY 4.0. See the [data catalogue](catalogue.qmd)."
+
+lang: en-AU
+
+execute:
+  freeze: auto
+
+format:
+  html:
+    theme: [cosmo, styles.scss]
+    toc: false
+    code-overflow: wrap

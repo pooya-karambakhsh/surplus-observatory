@@ -1,0 +1,65 @@
+---
+title: "Methods"
+toc: true
+---
+
+## Headline measure
+
+The headline is the net profit rate at current prices, for the whole economy:
+
+$$
+r = \frac{(1 - labsh) \times cgdpo \times pl\_gdpo}{cn \times pl\_n} - delta
+$$
+
+It is an average rate of profit. It covers every industry and doesn't separate productive from unproductive labour. The approach follows Karambakhsh (2024).
+
+## All measures
+
+| Measure | Formula |
+|---|---|
+| Profit share | `1 - labsh` |
+| Capital-output ratio, current prices | `(cn * pl_n) / (cgdpo * pl_gdpo)` |
+| Gross profit rate, current prices | profit share / current-price capital-output ratio |
+| Net profit rate, current prices | gross rate - `delta` |
+| Capital-output ratio, constant prices | `rnna / rgdpna` |
+| Gross profit rate, constant prices | profit share / constant-price capital-output ratio |
+| Net profit rate, constant prices | gross rate - `delta` |
+
+: Formulas, in Penn World Table variable names
+
+| Variable | Meaning |
+|---|---|
+| `labsh` | Share of labour compensation in GDP at current national prices |
+| `delta` | Average depreciation rate of the capital stock |
+| `cgdpo`, `pl_gdpo` | Output-side real GDP at current PPPs, and its price level |
+| `cn`, `pl_n` | Capital stock at current PPPs, and its price level |
+| `rgdpna`, `rnna` | Real GDP and capital stock at constant 2021 national prices |
+
+: Penn World Table 11.0 variables used
+
+## Why the price levels matter
+
+`cgdpo` and `cn` are measured at purchasing power parities. Output and capital have different price levels, so dividing one by the other without `pl_gdpo` and `pl_n` gives a different ratio from the one at a country's own prices. In a test on PWT 10.01 for 43 countries, leaving them out reversed the direction of change between 2000 and 2014 in 10 countries.
+
+## Limits
+
+- **Labour share.** For many countries the labour share is identical for years at a time, which usually means it was carried over. The chart shows those years as dashed lines. In version 11.0 this affects 53% of labour share values, and 69% of countries with a labour share in 2022 and 2023, so read the latest years with care.
+- **Extreme values.** Some rates are below 0% or above 50%. They are shown as calculated, not removed or capped.
+- **Versions differ.** Each release revises past years, sometimes heavily, so these figures won't match results based on earlier versions.
+- **Profit share is a residual.** It is everything in GDP that isn't labour compensation, including taxes on production and depreciation.
+- **Capital** is the Penn World Table's total capital stock, which includes housing.
+- **Nothing is imputed here.** A country with no labour share in the source has no profit rate.
+
+## Code
+
+The site is built from this file, so the formulas above can be checked against what was run.
+
+```r
+{{< include scripts/indicators.R >}}
+```
+
+## References
+
+Feenstra, R. C., Inklaar, R. and Timmer, M. P. (2015). The next generation of the Penn World Table. *American Economic Review*, 105(10), 3150-3182.
+
+Karambakhsh, P. (2024). *Analysing the world rate of profit: a new approach*. PhD thesis, University of Sydney. <https://ses.library.usyd.edu.au/handle/2123/33517>

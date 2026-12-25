@@ -1,0 +1,37 @@
+---
+title: "Data catalogue"
+echo: false
+execute:
+  freeze: false   # re-read the retrieval record on every render
+---
+
+## Penn World Table 11.0
+
+| | |
+|---|---|
+| Coverage | 185 countries, 1950 to 2023 |
+| Source | [Groningen Growth and Development Centre](https://www.rug.nl/ggdc/productivity/pwt/pwt-releases/pwt110) |
+| DOI | [10.34894/FABVLR](https://doi.org/10.34894/FABVLR) |
+| Licence | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Cite as | Feenstra, R. C., Inklaar, R. and Timmer, M. P. (2015). The next generation of the Penn World Table. *American Economic Review*, 105(10), 3150-3182. |
+| Funding | The source acknowledges support from the [STEG project](https://steg.cepr.org), funded by the UK Foreign, Commonwealth and Development Office. |
+| Changes made | Profit rates, profit shares and capital-output ratios were calculated from the source variables. See [methods](methods.qmd). |
+
+: Source and licence {tbl-colwidths="[20,80]"}
+
+### Retrieval record
+
+```{r}
+#| warning: false
+record <- list.files("data/raw/pwt110", pattern = "^RETRIEVED\\.csv$", full.names = TRUE)
+if (length(record) == 1) {
+  knitr::kable(read.csv(record, check.names = FALSE))
+} else {
+  cat("No retrieval record found in data/raw/pwt110.")
+}
+```
+
+### Downloads
+
+- [Indicators (CSV)](data/processed/pwt110_indicators.csv)
+- [Data dictionary (CSV)](data/processed/pwt110_indicators_dictionary.csv)
