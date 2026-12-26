@@ -1,0 +1,121 @@
+[
+  {
+    "objectID": "methods.html",
+    "href": "methods.html",
+    "title": "Methods",
+    "section": "",
+    "text": "The headline is the net profit rate at current prices, for the whole economy:\n\\[\nr = \\frac{(1 - labsh) \\times cgdpo \\times pl\\_gdpo}{cn \\times pl\\_n} - delta\n\\]\nIt is an average rate of profit. It covers every industry and doesn’t separate productive from unproductive labour. The approach follows Karambakhsh (2024)."
+  },
+  {
+    "objectID": "methods.html#headline-measure",
+    "href": "methods.html#headline-measure",
+    "title": "Methods",
+    "section": "",
+    "text": "The headline is the net profit rate at current prices, for the whole economy:\n\\[\nr = \\frac{(1 - labsh) \\times cgdpo \\times pl\\_gdpo}{cn \\times pl\\_n} - delta\n\\]\nIt is an average rate of profit. It covers every industry and doesn’t separate productive from unproductive labour. The approach follows Karambakhsh (2024)."
+  },
+  {
+    "objectID": "methods.html#all-measures",
+    "href": "methods.html#all-measures",
+    "title": "Methods",
+    "section": "All measures",
+    "text": "All measures\n\nFormulas, in Penn World Table variable names\n\n\n\n\n\n\nMeasure\nFormula\n\n\n\n\nProfit share\n1 - labsh\n\n\nCapital-output ratio, current prices\n(cn * pl_n) / (cgdpo * pl_gdpo)\n\n\nGross profit rate, current prices\nprofit share / current-price capital-output ratio\n\n\nNet profit rate, current prices\ngross rate - delta\n\n\nCapital-output ratio, constant prices\nrnna / rgdpna\n\n\nGross profit rate, constant prices\nprofit share / constant-price capital-output ratio\n\n\nNet profit rate, constant prices\ngross rate - delta\n\n\n\n\nPenn World Table 11.0 variables used\n\n\n\n\n\n\nVariable\nMeaning\n\n\n\n\nlabsh\nShare of labour compensation in GDP at current national prices\n\n\ndelta\nAverage depreciation rate of the capital stock\n\n\ncgdpo, pl_gdpo\nOutput-side real GDP at current PPPs, and its price level\n\n\ncn, pl_n\nCapital stock at current PPPs, and its price level\n\n\nrgdpna, rnna\nReal GDP and capital stock at constant 2021 national prices"
+  },
+  {
+    "objectID": "methods.html#why-the-price-levels-matter",
+    "href": "methods.html#why-the-price-levels-matter",
+    "title": "Methods",
+    "section": "Why the price levels matter",
+    "text": "Why the price levels matter\ncgdpo and cn are measured at purchasing power parities. Output and capital have different price levels, so dividing one by the other without pl_gdpo and pl_n gives a different ratio from the one at a country’s own prices. In a test on PWT 10.01 for 43 countries, leaving them out reversed the direction of change between 2000 and 2014 in 10 countries."
+  },
+  {
+    "objectID": "methods.html#limits",
+    "href": "methods.html#limits",
+    "title": "Methods",
+    "section": "Limits",
+    "text": "Limits\n\nLabour share. For many countries the labour share is identical for years at a time, which usually means it was carried over. The chart shows those years as dashed lines. In version 11.0 this affects 53% of labour share values, and 69% of countries with a labour share in 2022 and 2023, so read the latest years with care.\nExtreme values. Some rates are below 0% or above 50%. They are shown as calculated, not removed or capped.\nVersions differ. Each release revises past years, sometimes heavily, so these figures won’t match results based on earlier versions.\nProfit share is a residual. It is everything in GDP that isn’t labour compensation, including taxes on production and depreciation.\nCapital is the Penn World Table’s total capital stock, which includes housing.\nNothing is imputed here. A country with no labour share in the source has no profit rate."
+  },
+  {
+    "objectID": "methods.html#code",
+    "href": "methods.html#code",
+    "title": "Methods",
+    "section": "Code",
+    "text": "Code\nMost of this code was written with Claude, an AI model. The formulas are tested on made-up numbers with known answers. They were also tested by applying to Penn World Table 10.01 and comparing with the results in Karambakhsh (2024).\nThe site is built from this file, so the formulas above can be checked against what was run.\n# Indicator formulas. The methods page prints this file.\n\nrequired_columns &lt;- c(\"countrycode\", \"country\", \"year\", \"labsh\", \"delta\",\n                      \"cgdpo\", \"pl_gdpo\", \"cn\", \"pl_n\", \"rgdpna\", \"rnna\")\n\n# x / y, but NA (never Inf or NaN) when y is missing or zero\nsafe_ratio &lt;- function(x, y) dplyr::if_else(is.na(y) | y == 0, NA_real_, x / y)\n\nadd_indicators &lt;- function(df) {\n  df |&gt;\n    dplyr::mutate(\n      profit_share = 1 - labsh,\n\n      # Current prices. cgdpo and cn are at PPPs, so each is multiplied by its own\n      # price level. Leaving the price levels out can reverse a country's trend.\n      capital_output_ratio_cur = safe_ratio(cn * pl_n, cgdpo * pl_gdpo),\n      profit_rate_gross_cur    = safe_ratio(profit_share, capital_output_ratio_cur),\n      profit_rate_net_cur      = profit_rate_gross_cur - delta,\n\n      # Constant national prices\n      capital_output_ratio_const = safe_ratio(rnna, rgdpna),\n      profit_rate_gross_const    = safe_ratio(profit_share, capital_output_ratio_const),\n      profit_rate_net_const      = profit_rate_gross_const - delta\n    )\n}\n\n# TRUE when a country's labour share is identical to the year before or after.\n# That usually means the value was carried over, not observed.\nflag_flat_labour_share &lt;- function(df) {\n  df |&gt;\n    dplyr::group_by(countrycode) |&gt;\n    dplyr::arrange(year, .by_group = TRUE) |&gt;\n    dplyr::mutate(\n      labsh_flat = dplyr::coalesce(labsh == dplyr::lag(labsh), FALSE) |\n                   dplyr::coalesce(labsh == dplyr::lead(labsh), FALSE)\n    ) |&gt;\n    dplyr::ungroup()\n}"
+  },
+  {
+    "objectID": "methods.html#references",
+    "href": "methods.html#references",
+    "title": "Methods",
+    "section": "References",
+    "text": "References\nFeenstra, R. C., Inklaar, R. and Timmer, M. P. (2015). The next generation of the Penn World Table. American Economic Review, 105(10), 3150-3182.\nKarambakhsh, P. (2024). Analysing the world rate of profit: a new approach. PhD thesis, University of Sydney. https://ses.library.usyd.edu.au/handle/2123/33517"
+  },
+  {
+    "objectID": "catalogue.html",
+    "href": "catalogue.html",
+    "title": "Data catalogue",
+    "section": "",
+    "text": "Source and licence\n\n\n\n\n\n\nCoverage\n185 countries, 1950 to 2023\n\n\nSource\nGroningen Growth and Development Centre\n\n\nDOI\n10.34894/FABVLR\n\n\nLicence\nCC BY 4.0\n\n\nCite as\nFeenstra, R. C., Inklaar, R. and Timmer, M. P. (2015). The next generation of the Penn World Table. American Economic Review, 105(10), 3150-3182.\n\n\nFunding\nThe source acknowledges support from the STEG project, funded by the UK Foreign, Commonwealth and Development Office.\n\n\nChanges made\nProfit rates, profit shares and capital-output ratios were calculated from the source variables. See methods.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nfile\nurl\ndoi\nretrieved_utc\nbytes\nmd5\n\n\n\n\npwt110.xlsx\nhttps://dataverse.nl/api/access/datafile/554105\nhttps://doi.org/10.34894/FABVLR\n2026-12-18T04:38:45Z\n5839841\nf051c9340d641d6ad8494d6137a25f1e\n\n\n\n\n\n\n\n\n\nIndicators (CSV)\nData dictionary (CSV)"
+  },
+  {
+    "objectID": "catalogue.html#penn-world-table-11.0",
+    "href": "catalogue.html#penn-world-table-11.0",
+    "title": "Data catalogue",
+    "section": "",
+    "text": "Source and licence\n\n\n\n\n\n\nCoverage\n185 countries, 1950 to 2023\n\n\nSource\nGroningen Growth and Development Centre\n\n\nDOI\n10.34894/FABVLR\n\n\nLicence\nCC BY 4.0\n\n\nCite as\nFeenstra, R. C., Inklaar, R. and Timmer, M. P. (2015). The next generation of the Penn World Table. American Economic Review, 105(10), 3150-3182.\n\n\nFunding\nThe source acknowledges support from the STEG project, funded by the UK Foreign, Commonwealth and Development Office.\n\n\nChanges made\nProfit rates, profit shares and capital-output ratios were calculated from the source variables. See methods.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nfile\nurl\ndoi\nretrieved_utc\nbytes\nmd5\n\n\n\n\npwt110.xlsx\nhttps://dataverse.nl/api/access/datafile/554105\nhttps://doi.org/10.34894/FABVLR\n2026-12-18T04:38:45Z\n5839841\nf051c9340d641d6ad8494d6137a25f1e\n\n\n\n\n\n\n\n\n\nIndicators (CSV)\nData dictionary (CSV)"
+  },
+  {
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About",
+    "section": "",
+    "text": "Surplus Observatory is a Marxian data hub. It publishes data for Marxian political economy, starting with profit rates by country. The formulas, code and sources are all public, so anyone can check the figures or build on them."
+  },
+  {
+    "objectID": "about.html#who-runs-it",
+    "href": "about.html#who-runs-it",
+    "title": "About",
+    "section": "Who runs it",
+    "text": "Who runs it\nI’m Pooya Karambakhsh, a political economist and data specialist in Sydney. My PhD at the University of Sydney was on measuring the world rate of profit, and the headline measure here follows that work. This is a personal project, and any views are my own.\nMore about my work: pooya-karambakhsh.github.io"
+  },
+  {
+    "objectID": "about.html#how-it-was-built",
+    "href": "about.html#how-it-was-built",
+    "title": "About",
+    "section": "How it was built",
+    "text": "How it was built\nI built this site with extensive help from Claude, Anthropic’s AI model. Claude wrote most of the code, including the charts, and parts of the text. I chose the data and measures. The approach comes from my own research. I’m responsible for any errors here. If you find any, please let me know."
+  },
+  {
+    "objectID": "about.html#contact",
+    "href": "about.html#contact",
+    "title": "About",
+    "section": "Contact",
+    "text": "Contact\nEmail: pooya@dianoetic.com.au"
+  },
+  {
+    "objectID": "about.html#contribute",
+    "href": "about.html#contribute",
+    "title": "About",
+    "section": "Contribute",
+    "text": "Contribute\nCorrections and suggestions are welcome, including datasets to add.\n\nFound a mistake or have an idea? Open an issue on GitHub. For a data problem, include the country, year and measure.\nWant to change the code or text? Send a pull request. For anything large, open an issue first.\nNot on GitHub? Email is fine.\n\nNew datasets need a licence that allows them to be republished."
+  },
+  {
+    "objectID": "about.html#reuse",
+    "href": "about.html#reuse",
+    "title": "About",
+    "section": "Reuse",
+    "text": "Reuse\n\n\n\nWhat\nLicence\n\n\n\n\nText on this site\nCC BY 4.0\n\n\nCode\nMIT\n\n\nData\nSet by each source. See the data catalogue."
+  },
+  {
+    "objectID": "about.html#cite",
+    "href": "about.html#cite",
+    "title": "About",
+    "section": "Cite",
+    "text": "Cite\nTo cite the site:\n\nKarambakhsh, P. (2027). Surplus Observatory: a Marxian data hub. pooya-karambakhsh.github.io/surplus-observatory\n\nIf you use the data, cite the original source too. The data catalogue has the reference.\nFor the approach behind the profit rates:\n\nKarambakhsh, P. (2026). Measuring the world rate of profit: a Marxian approach. Review of Radical Political Economics. doi.org/10.1177/04866134261420879\nKarambakhsh, P. (2024). Analysing the world rate of profit: a new approach. PhD thesis, University of Sydney. Sydney eScholarship"
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Profit rates by country",
+    "section": "",
+    "text": "rows = FileAttachment(\"data/processed/site_profit_rate.csv\").csv({typed: true})\n\n\n\n\n\n\n\nmeasures = [\n  {id: \"profit_rate_net_cur\", label: \"Net profit rate, current prices\", percent: true, usesLabourShare: true},\n  {id: \"profit_rate_gross_cur\", label: \"Gross profit rate, current prices\", percent: true, usesLabourShare: true},\n  {id: \"profit_rate_net_const\", label: \"Net profit rate, constant prices\", percent: true, usesLabourShare: true},\n  {id: \"profit_rate_gross_const\", label: \"Gross profit rate, constant prices\", percent: true, usesLabourShare: true},\n  {id: \"profit_share\", label: \"Profit share of GDP\", percent: true, usesLabourShare: true},\n  {id: \"capital_output_ratio_cur\", label: \"Capital-output ratio, current prices\", percent: false, usesLabourShare: false}\n]\ncolours = [\"#257de0\", \"#f47230\", \"#00b894\", \"#f2a600\"]\ncountryNames = [\"(none)\", ...Array.from(new Set(rows.map(d =&gt; d.country))).sort(d3.ascending)]\nyearRange = d3.extent(rows, d =&gt; d.year)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\ncountryPicker = (label, code) =&gt; Inputs.select(countryNames, {\n  label,\n  value: rows.find(d =&gt; d.countrycode === code)?.country ?? \"(none)\"\n})\nyears = d3.range(yearRange[0], yearRange[1] + 1)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nviewof measure = Inputs.select(measures, {label: \"Measure\", format: d =&gt; d.label})\n\n\n\n\n\n\n\nviewof fromYear = Inputs.select(years, {label: \"From\", value: yearRange[0], format: String})\n\n\n\n\n\n\n\nviewof toYear = Inputs.select(years, {label: \"To\", value: yearRange[1], format: String})\n\n\n\n\n\n\n\n\n\nviewof country1 = countryPicker(\"Country 1\", \"AUS\")\n\n\n\n\n\n\n\nviewof country2 = countryPicker(\"Country 2\", \"USA\")\n\n\n\n\n\n\n\nviewof country3 = countryPicker(\"Country 3\", \"CHN\")\n\n\n\n\n\n\n\nviewof country4 = countryPicker(\"Country 4\", \"IND\")\n\n\n\n\n\n\n\n\nchosen = [country1, country2, country3, country4]\n  .map((name, i) =&gt; ({name, colour: colours[i]}))\n  .filter((d, i, all) =&gt; d.name !== \"(none)\" && all.findIndex(e =&gt; e.name === d.name) === i)\ncolourOf = new Map(chosen.map(d =&gt; [d.name, d.colour]))\nselected = rows\n  .filter(d =&gt; colourOf.has(d.country) && d.year &gt;= fromYear && d.year &lt;= toYear)\n  .map(d =&gt; ({\n    country: d.country,\n    year: d.year,\n    value: typeof d[measure.id] === \"number\" ? d[measure.id] : NaN,\n    carriedOver: measure.usesLabourShare && String(d.labsh_flat).toUpperCase() === \"TRUE\"\n  }))\n// Rates outside 0% to 50% are shown as they are, with a warning under the chart\nextremeCountries = measure.id.startsWith(\"profit_rate\")\n  ? Array.from(new Set(selected.filter(d =&gt; d.value &lt; 0 || d.value &gt; 0.5).map(d =&gt; d.country)))\n  : []\nshowValue = v =&gt; Number.isNaN(v) ? \"no data\" : measure.percent ? d3.format(\".1%\")(v) : d3.format(\".2f\")(v)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nhtml`&lt;h2 class=\"h4 mt-3 mb-1\"&gt;${measure.label}&lt;/h2&gt;\n&lt;div class=\"key\"&gt;${chosen.map(d =&gt; html`&lt;span&gt;&lt;i style=\"background:${d.colour}\"&gt;&lt;/i&gt;${d.name}&lt;/span&gt;`)}&lt;/div&gt;`\n\n\n\n\n\n\n\nselected.length === 0\n  ? html`&lt;p&gt;No data for this choice. Pick a country, and make sure \"From\" is before \"To\".&lt;/p&gt;`\n  : Plot.plot({\n      width: Math.max(320, width),\n      height: width &lt; 560 ? 320 : 420,\n      marginLeft: 48,\n      marginRight: 16,\n      style: {fontSize: \"13px\", background: \"white\"},\n      ariaLabel: `${measure.label} for ${chosen.map(d =&gt; d.name).join(\", \")}, ${fromYear} to ${toYear}`,\n      x: {label: null, tickFormat: \"d\", ticks: width &lt; 560 ? 5 : 10},\n      y: {label: null, grid: true, nice: true, tickFormat: measure.percent ? \".0%\" : \".1f\", zero: true},\n      marks: [\n        Plot.ruleY([0], {stroke: \"#8a8a8a\"}),\n        // Dashed under-layer shows every year; the solid layer covers years with an observed labour share\n        Plot.line(selected, {x: \"year\", y: \"value\", z: \"country\", stroke: d =&gt; colourOf.get(d.country), strokeWidth: 1.75, strokeDasharray: \"2,4\"}),\n        Plot.line(selected, {x: \"year\", y: d =&gt; d.carriedOver ? NaN : d.value, z: \"country\", stroke: d =&gt; colourOf.get(d.country), strokeWidth: 2.25}),\n        Plot.ruleX(selected, Plot.pointer({x: \"year\", py: \"value\", stroke: \"#b5b5b5\"})),\n        Plot.dot(selected, Plot.pointer({x: \"year\", y: \"value\", fill: d =&gt; colourOf.get(d.country), r: 5, stroke: \"white\", strokeWidth: 2})),\n        Plot.tip(selected, Plot.pointer({\n          x: \"year\", y: \"value\",\n          title: d =&gt; `${d.country}, ${d.year}\\n${showValue(d.value)}${d.carriedOver ? \"\\nLabour share carried over\" : \"\"}`\n        }))\n      ]\n    })\n\n\n\n\n\n\n\nhtml`&lt;p class=\"chart-note\"&gt;${measure.usesLabourShare\n  ? \"Dashed lines mark years when a country's labour share is identical to the year before or after. The value was probably carried over, so movements there reflect capital, output and depreciation rather than an observed change in distribution.\"\n  : \"This measure doesn't use the labour share.\"}${extremeCountries.length &gt; 0\n  ? ` Treat ${extremeCountries.join(\", \")} with caution: some values are below 0% or above 50%, which often points to a problem in the source data.`\n  : \"\"}&lt;/p&gt;`\n\n\n\n\n\n\n\n\n\n\n\n\nNoteShow the numbers\n\n\n\n\n\n\nInputs.table(\n  d3.sort(selected, d =&gt; d.country, d =&gt; d.year),\n  {\n    columns: [\"country\", \"year\", \"value\", ...(measure.usesLabourShare ? [\"carriedOver\"] : [])],\n    header: {country: \"Country\", year: \"Year\", value: measure.label, carriedOver: \"Labour share\"},\n    format: {year: d =&gt; String(d), value: showValue, carriedOver: d =&gt; d ? \"Carried over\" : \"\"},\n    align: {year: \"left\"},\n    rows: 15,\n    select: false\n  }\n)\n\n\n\n\n\n\n\n\n\nDownload the full dataset (CSV) and its data dictionary. The methods page gives every formula."
+  }
+]
