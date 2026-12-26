@@ -8,8 +8,12 @@ project:
     - data/processed/pwt110_indicators_dictionary.csv
 
 website:
-  title: "MDH"
+  title: "Surplus Observatory"
+  description: "A Marxian data hub"
+  site-url: https://pooya-karambakhsh.github.io/surplus-observatory/
+  open-graph: true   # name and description in link previews
   navbar:
+    title: 'Surplus Observatory <span class="tagline">A Marxian data hub</span>'
     left:
       - href: index.qmd
         text: Profit rates
@@ -17,8 +21,13 @@ website:
         text: Methods
       - href: catalogue.qmd
         text: Data catalogue
+      - href: about.qmd
+        text: About
   page-footer:
-    center: "Data: Penn World Table 11.0, CC BY 4.0. See the [data catalogue](catalogue.qmd)."
+    center: |
+      © 2027 Pooya Karambakhsh. Text [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), code [MIT](https://github.com/pooya-karambakhsh/surplus-observatory/blob/HEAD/LICENSE). [Contact](about.qmd#contact) | [GitHub](https://github.com/pooya-karambakhsh/surplus-observatory)
+
+      Data: Penn World Table 11.0, CC BY 4.0. See the [data catalogue](catalogue.qmd).
 
 lang: en-AU
 

@@ -1,6 +1,6 @@
-# MDH
+# Surplus Observatory
 
-A static data site of country profit rates, built with Quarto and R from public data.
+A Marxian data hub: a static site of country profit rates, built with Quarto and R from public data.
 
 ## Rebuild
 
@@ -16,8 +16,12 @@ Run from the repo root. Needs R with dplyr, readr, readxl, knitr and rmarkdown, 
 
 - `scripts/indicators.R`: every formula. The methods page prints this file.
 - `data/raw/`: source files, unchanged. `data/processed/`: built files, committed.
-- `index.qmd`, `methods.qmd`, `catalogue.qmd`: the pages.
+- `index.qmd`, `methods.qmd`, `catalogue.qmd`, `about.qmd`: the pages.
+
+## Contributing
+
+Open an issue for mistakes and suggestions, or send a pull request. New datasets need a licence that allows them to be republished.
 
 ## Licences
 
-Code: MIT, see `LICENSE`. Data: see `LICENCES.md`. Public data only: no credentials or personal data in this repo.
+Code: MIT, see `LICENSE`. Site text: CC BY 4.0. Data: see `LICENCES.md`. Public data only: no credentials or personal data in this repo.
