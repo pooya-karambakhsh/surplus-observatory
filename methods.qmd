@@ -52,6 +52,8 @@ It is an average rate of profit. It covers every industry and doesn't separate p
 
 ## Code
 
+Most of this code was written with Claude, an AI model. The formulas are tested on made-up numbers with known answers. They were also tested by applying to Penn World Table 10.01 and comparing with the results in Karambakhsh (2024).
+
 The site is built from this file, so the formulas above can be checked against what was run.
 
 ```r

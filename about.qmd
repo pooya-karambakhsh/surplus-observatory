@@ -11,6 +11,10 @@ I'm Pooya Karambakhsh, a political economist and data specialist in Sydney. My P
 
 More about my work: [pooya-karambakhsh.github.io](https://pooya-karambakhsh.github.io)
 
+## How it was built
+I built this site with extensive help from Claude, Anthropic's AI model. Claude wrote most of the code, including the charts, and parts of the text. I chose the data and measures. The approach comes from my own research. 
+I'm responsible for any errors here. If you find any, please let me know. 
+
 ## Contact {#contact}
 
 Email: [pooya@dianoetic.com.au](mailto:pooya@dianoetic.com.au)
