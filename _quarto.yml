@@ -39,3 +39,7 @@ format:
     theme: [cosmo, styles.scss]
     toc: false
     code-overflow: wrap
+    include-in-header:
+      - text: |
+        <script data-goatcounter="https://data-observatory.goatcounter.com/count" 
+        async src="//gc.zgo.at/count.js"></script>
