@@ -41,6 +41,6 @@ format:
     code-overflow: wrap
     include-in-header:
       - text: |
-          <script data-goatcounter="https://data-observatory.goatcounter.com/count"
+          <script data-goatcounter="https://surplus-observatory.goatcounter.com/count"
           async src="//gc.zgo.at/count.js">
           </script>
