@@ -9,11 +9,11 @@ project:
 
 website:
   title: "Surplus Observatory"
-  description: "A Marxian data hub"
+  description: "Open data for political economy"
   site-url: https://pooya-karambakhsh.github.io/surplus-observatory/
   open-graph: true   # name and description in link previews
   navbar:
-    title: 'Surplus Observatory <span class="tagline">A Marxian data hub</span>'
+    title: 'Surplus Observatory <span class="tagline">Open data for political economy</span>'
     left:
       - href: index.qmd
         text: Profit rates

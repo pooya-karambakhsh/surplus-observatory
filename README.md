@@ -1,10 +1,10 @@
 # Surplus Observatory
 
-A Marxian data hub: a static site of country profit rates, built with Quarto and R from public data.
+Open data for political economy: a static site of country profit rates, built with Quarto and R from public data.
 
 ## Rebuild
 
-Run from the repo root. Needs R with dplyr, readr, readxl, knitr and rmarkdown, plus Quarto.
+Run from the repo root. Requires R with dplyr, readr, readxl, knitr and rmarkdown, plus Quarto.
 
     Rscript scripts/03_build_pwt.R          # raw workbook to data/processed/
     Rscript scripts/04_check_indicators.R   # formula tests and file checks
