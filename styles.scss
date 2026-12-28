@@ -62,5 +62,5 @@ main a { overflow-wrap: anywhere; }   /* long web addresses wrap on phones */
 }
 
 @media (max-width: 575px) {
-  .math.display { display: block; font-size: 0.8 rem; overflow-x: auto; overflow-y: hidden;}
+  .math.display { display: block; font-size: 0.8rem; overflow-x: auto; overflow-y: hidden;}
 }
