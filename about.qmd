@@ -3,7 +3,7 @@ title: "About"
 description: "Who runs this site, how to get in touch, and how to reuse or improve it."
 ---
 
-Surplus Observatory is a political economy data hub. It has started with profit rates by country but aims to expand beyond that narrow field. The formulas, code and sources are all public, so anyone can validate, modify, or extend them.
+Surplus Observatory is a political economy data hub. It has started with profit rates by country but aims to expand beyond that particular field. The formulas, code and sources are all public, so anyone can validate, modify, or extend them.
 
 ## Who runs it
 
@@ -17,14 +17,14 @@ More about my work: [pooya-karambakhsh.github.io](https://pooya-karambakhsh.gith
 I built this site with extensive help from Claude, Anthropic's AI model. Claude wrote most of the code, including the charts, and parts of the text. The choices of data, measures, and direction of the project were mine. The general approach comes from my own research (Karambakhsh 2024, 2026). 
 I'm responsible for any errors here. If you find any, please let me know. 
 
-## Contact, contribute, collaborate
+## Contact, contribute, collaborate {#contact}
 
 Corrections, suggestions, and ideas for collaboration are all welcome, including datasets to add.
 
 - **Found an error or have an idea?** [Open an issue on GitHub](https://github.com/pooya-karambakhsh/surplus-observatory/issues). For a data problem, include the country, year and measure.
 - **Want to change the code or text?** Send a pull request. For anything large, open an issue first.
 - **Not on GitHub?** Email me at [pooya@dianoetic.com.au](mailto:pooya@dianoetic.com.au).
-- **Interested in collaboration or would like to know more about Pooya?** Visit [my website](https://pooya-karambakhsh.github.io).
+- **Interested in collaboration or would like to know more about my work?** Visit [my website](https://pooya-karambakhsh.github.io).
 
 New datasets need a licence that allows them to be republished.
 
@@ -40,7 +40,7 @@ New datasets need a licence that allows them to be republished.
 
 To cite the site:
 
-> Karambakhsh, P. (2027). *Surplus Observatory*. avilable at: https://pooya-karambakhsh.github.io/surplus-observatory/
+> Karambakhsh, P. (2027). *Surplus Observatory*. Available at: https://pooya-karambakhsh.github.io/surplus-observatory/
 
 If you use the data, please remember to cite the original sources too. The [data catalogue](catalogue.qmd) has the references.
 
